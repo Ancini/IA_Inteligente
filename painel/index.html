@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel da Loja</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="tela-login" class="tela">
+    <form id="form-login" class="card login">
+      <h1>Painel da Loja</h1>
+      <p class="sub">Entre para gerenciar produtos, preços e estoque.</p>
+      <label>E-mail <input type="email" id="login-email" required autocomplete="username"></label>
+      <label>Senha <input type="password" id="login-senha" required autocomplete="current-password"></label>
+      <button type="submit" class="btn primario">Entrar</button>
+      <p id="login-erro" class="erro"></p>
+    </form>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="tela-painel" class="tela oculto">
+    <header class="topo">
+      <div>
+        <h1 id="nome-loja">Loja</h1>
+        <span class="sub">Produtos e estoque</span>
+      </div>
+      <button id="btn-sair" class="btn">Sair</button>
+    </header>
+
+    <main>
+      <div class="barra">
+        <input type="search" id="busca" placeholder="Buscar produto...">
+        <button id="btn-novo" class="btn primario">+ Novo produto</button>
+      </div>
+
+      <div class="card tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th><th>Unidade</th><th class="num">Preço</th>
+              <th class="num">Estoque</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="lista-produtos"></tbody>
+        </table>
+        <p id="vazio" class="vazio oculto">Nenhum produto encontrado.</p>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL DE PRODUTO -->
+  <dialog id="modal-produto">
+    <form id="form-produto">
+      <h2 id="modal-titulo">Novo produto</h2>
+      <label>Nome <input id="p-nome" required maxlength="120"></label>
+      <label>Descrição <input id="p-descricao" maxlength="200"></label>
+      <div class="linha">
+        <label>Unidade
+          <select id="p-unidade">
+            <option value="un">un</option>
+            <option value="saco">saco</option>
+            <option value="m³">m³</option>
+            <option value="milheiro">milheiro</option>
+            <option value="kg">kg</option>
+            <option value="barra">barra</option>
+            <option value="lata">lata</option>
+            <option value="metro">metro</option>
+          </select>
+        </label>
+        <label>Preço (R$) <input id="p-preco" type="number" step="0.01" min="0" required></label>
+        <label>Estoque <input id="p-estoque" type="number" step="0.01" min="0" required></label>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="p-ativo" checked> Produto ativo (o robô pode oferecer)
+      </label>
+      <div class="acoes">
+        <button type="button" id="btn-cancelar" class="btn">Cancelar</button>
+        <button type="submit" class="btn primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast oculto"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
