@@ -115,7 +115,11 @@ function abrirModal(p) {
   $("modal-titulo").textContent = p ? "Editar produto" : "Novo produto";
   $("p-nome").value = p?.nome ?? "";
   $("p-descricao").value = p?.descricao ?? "";
-  $("p-unidade").value = p?.unidade ?? "un";
+  const unidade = p?.unidade ?? "un";
+  if (![...$("p-unidade").options].some((o) => o.value === unidade)) {
+    $("p-unidade").add(new Option(unidade, unidade)); // unidade vinda da importação
+  }
+  $("p-unidade").value = unidade;
   $("p-preco").value = p?.preco ?? "";
   $("p-estoque").value = p?.quantidade ?? 0;
   $("p-ativo").checked = p?.ativo ?? true;
