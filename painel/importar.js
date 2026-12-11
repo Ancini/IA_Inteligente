@@ -193,8 +193,8 @@ async function executarImportacao() {
 function baixarModelo() {
   const csv = [
     "Nome do produto;Preço (R$);Unidade;Estoque;Ativo;Descrição (opcional)",
-    "Areia média lavada;150,00;m³;20;Sim;Para reboco e concreto",
-    "Cimento CP-II 50 kg;38,90;saco;100;Sim;",
+    "Perfume Floral 100 ml;89,90;frasco;15;Sim;Exemplo: apague ou substitua",
+    "Kit presente;129,90;kit;8;Sim;",
   ].join("\r\n");
   const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: "modelo-produtos.csv" });
