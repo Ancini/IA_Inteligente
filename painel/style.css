@@ -253,3 +253,113 @@ tr.imp-erro td { background: #fdf0ef; }
   .loja { min-height: 170px; }
   .loja-letra { font-size: 8rem; }
 }
+
+/* ===== Tela de produtos ===== */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+#tela-painel .topo { border-bottom: 3px solid hsl(var(--h, 160) 50% 45%); }
+
+.produtos { margin-top: 32px; }
+
+.cabeca-produtos {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.cabeca-produtos h2 { font-size: 1.9rem; font-weight: 800; }
+.cabeca-acoes { display: flex; gap: 8px; }
+
+/* Resumo que também filtra */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.resumo-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.resumo-item:hover { border-color: #b9bbc9; }
+.resumo-num { font: 800 1.9rem/1.1 var(--titulo); font-variant-numeric: tabular-nums; }
+.resumo-rotulo { font-size: 0.88rem; color: var(--suave); }
+.resumo-baixo .resumo-num { color: #9a6a12; }
+.resumo-falta .resumo-num { color: var(--perigo); }
+.resumo-item.ativo {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: #fff;
+}
+.resumo-item.ativo .resumo-num { color: #fff; }
+.resumo-item.ativo .resumo-rotulo { color: #cfccdb; }
+
+.busca-caixa { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.busca-caixa input { flex: 1; max-width: 420px; }
+
+/* Tabela */
+.linha-produto { cursor: pointer; transition: background 0.12s ease; }
+.linha-produto:hover, .linha-produto:focus-visible { background: #f7f8fb; outline: none; }
+.linha-produto td:first-child { border-left: 3px solid transparent; }
+.linha-produto.baixo td:first-child { border-left-color: #e8a33d; }
+.linha-produto.falta td:first-child { border-left-color: var(--perigo); }
+.linha-produto.fora td { color: var(--suave); }
+
+.prod-nome { display: block; font-weight: 700; font-size: 1.02rem; }
+.prod-desc { display: block; font-size: 0.88rem; color: var(--suave); }
+.prod-preco { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+.prod-unid { display: block; font-size: 0.82rem; color: var(--suave); }
+.prod-qtd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.linha-produto.falta .prod-qtd { color: var(--perigo); }
+.linha-produto.baixo .prod-qtd { color: #9a6a12; }
+td.acao { width: 1%; white-space: nowrap; text-align: right; }
+
+.situ {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 0.88rem; font-weight: 600; white-space: nowrap;
+}
+.situ::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.situ.ok { color: var(--verde); }
+.situ.baixo { color: #9a6a12; }
+.situ.falta { color: var(--perigo); }
+.situ.fora { color: var(--suave); }
+
+.vazio { padding: 40px 24px; }
+
+@media (max-width: 900px) {
+  .resumo { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* No celular a tabela vira lista de cartões */
+@media (max-width: 640px) {
+  .cabeca-acoes { width: 100%; }
+  .cabeca-acoes .btn { flex: 1; }
+  .resumo { grid-template-columns: repeat(2, 1fr); }
+  .resumo-item:first-child { grid-column: 1 / -1; }
+  .busca-caixa { flex-direction: column; align-items: stretch; gap: 6px; }
+  .busca-caixa input { max-width: none; }
+
+  .tabela table, .tabela tbody { display: block; }
+  .tabela thead { display: none; }
+  .linha-produto {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #eceef3;
+    border-left: 3px solid transparent;
+  }
+  .linha-produto.baixo { border-left-color: #e8a33d; }
+  .linha-produto.falta { border-left-color: var(--perigo); }
+  .linha-produto td { display: block; padding: 0; border: none !important; text-align: left; }
+  .linha-produto td:nth-child(1) { grid-column: 1 / -1; }
+  .linha-produto td:nth-child(2) .prod-unid { display: inline; margin-left: 4px; }
+  .linha-produto td:nth-child(2) .prod-preco { display: inline; }
+  .linha-produto td:nth-child(3) { text-align: right; }
+  .linha-produto td:nth-child(3)::after { content: " em estoque"; color: var(--suave); font-size: 0.85rem; }
+  .linha-produto td.acao { display: none; }
+}

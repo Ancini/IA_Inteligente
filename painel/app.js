@@ -144,7 +144,13 @@ function selecionarLoja(id) {
   $("papel-usuario").textContent = papel === "gerente" ? "Gerente da loja" : "Atendente da loja";
   $("btn-usuarios").classList.toggle("oculto", papel !== "gerente");
 
+  $("tela-painel").style.setProperty("--h", corDaLoja(loja.nome));
   $("busca").value = "";
+  filtro = "todos";
+  for (const b of $("resumo").querySelectorAll("[data-filtro]")) {
+    b.classList.toggle("ativo", b.dataset.filtro === "todos");
+    b.setAttribute("aria-pressed", b.dataset.filtro === "todos");
+  }
   mostrar("painel");
   carregarProdutos();
 }
@@ -169,27 +175,105 @@ async function carregarProdutos() {
   renderizar();
 }
 
-function renderizar() {
-  const termo = $("busca").value.trim().toLowerCase();
-  const lista = produtos.filter((p) => p.nome.toLowerCase().includes(termo));
+const ESTOQUE_BAIXO = 5;
+let filtro = "todos";
 
-  $("vazio").classList.toggle("oculto", lista.length > 0);
-  $("lista-produtos").innerHTML = lista.map((p) => `
-    <tr class="${p.ativo ? "" : "inativo"}">
-      <td><strong>${esc(p.nome)}</strong><br><small>${esc(p.descricao)}</small></td>
-      <td>${esc(p.unidade)}</td>
-      <td class="num">${moeda.format(p.preco)}</td>
-      <td class="num ${Number(p.quantidade) === 0 ? "zerado" : ""}">${numero.format(p.quantidade)}</td>
-      <td><span class="tag ${p.ativo ? "ok" : "off"}">${p.ativo ? "Ativo" : "Inativo"}</span></td>
-      <td><button class="btn pequeno" data-editar="${p.id}">Editar</button></td>
-    </tr>`).join("");
+function situacao(p) {
+  const q = Number(p.quantidade);
+  if (!p.ativo) return "fora";
+  if (q === 0) return "falta";
+  if (q <= ESTOQUE_BAIXO) return "baixo";
+  return "ok";
+}
+
+const passaNoFiltro = {
+  todos: () => true,
+  venda: (p) => p.ativo && Number(p.quantidade) > 0,
+  baixo: (p) => situacao(p) === "baixo",
+  falta: (p) => situacao(p) === "falta",
+  fora: (p) => !p.ativo,
+};
+
+const textoVazio = {
+  todos: "Nenhum produto cadastrado ainda. Use <strong>Novo produto</strong> ou <strong>Importar planilha</strong> para começar.",
+  venda: "Nenhum produto à venda agora. Confira os produtos em falta ou fora do robô.",
+  baixo: "Nenhum produto com estoque baixo.",
+  falta: "Nada em falta. Todos os produtos ativos têm estoque.",
+  fora: "Todos os produtos estão disponíveis para o robô.",
+};
+
+function renderizar() {
+  // Números do resumo (sempre sobre todos os produtos da loja)
+  $("r-todos").textContent = produtos.length;
+  for (const f of ["venda", "baixo", "falta", "fora"]) {
+    $("r-" + f).textContent = produtos.filter(passaNoFiltro[f]).length;
+  }
+
+  const termo = $("busca").value.trim().toLowerCase();
+  const lista = produtos.filter((p) =>
+    passaNoFiltro[filtro](p) &&
+    (p.nome.toLowerCase().includes(termo) || (p.descricao ?? "").toLowerCase().includes(termo)));
+
+  $("contagem").textContent = lista.length === produtos.length
+    ? ""
+    : `Mostrando ${lista.length} de ${produtos.length}`;
+
+  const vazio = lista.length === 0;
+  $("vazio").classList.toggle("oculto", !vazio);
+  if (vazio) {
+    $("vazio").innerHTML = termo
+      ? `Nenhum produto encontrado para “${esc(termo)}”.`
+      : textoVazio[filtro];
+  }
+
+  const selo = {
+    ok: '<span class="situ ok">À venda</span>',
+    baixo: '<span class="situ baixo">Estoque baixo</span>',
+    falta: '<span class="situ falta">Em falta</span>',
+    fora: '<span class="situ fora">Fora do robô</span>',
+  };
+
+  $("lista-produtos").innerHTML = lista.map((p) => {
+    const s = situacao(p);
+    return `
+    <tr class="linha-produto ${s}" data-editar="${p.id}" tabindex="0">
+      <td data-rotulo="Produto">
+        <span class="prod-nome">${esc(p.nome)}</span>
+        ${p.descricao ? `<span class="prod-desc">${esc(p.descricao)}</span>` : ""}
+      </td>
+      <td class="num" data-rotulo="Preço">
+        <span class="prod-preco">${moeda.format(p.preco)}</span>
+        <span class="prod-unid">por ${esc(p.unidade)}</span>
+      </td>
+      <td class="num" data-rotulo="Estoque"><span class="prod-qtd">${numero.format(p.quantidade)}</span></td>
+      <td data-rotulo="Situação">${selo[s]}</td>
+      <td class="acao"><button class="btn pequeno" data-editar="${p.id}">Editar</button></td>
+    </tr>`;
+  }).join("");
 }
 
 $("busca").addEventListener("input", renderizar);
 
-$("lista-produtos").addEventListener("click", (e) => {
-  const id = e.target.dataset.editar;
-  if (id) abrirModal(produtos.find((p) => p.id === id));
+$("resumo").addEventListener("click", (e) => {
+  const botao = e.target.closest("[data-filtro]");
+  if (!botao) return;
+  filtro = botao.dataset.filtro;
+  for (const b of $("resumo").querySelectorAll("[data-filtro]")) {
+    const ligado = b === botao;
+    b.classList.toggle("ativo", ligado);
+    b.setAttribute("aria-pressed", ligado);
+  }
+  renderizar();
+});
+
+// A linha inteira abre a edição (clique ou Enter)
+function editarDaLinha(e) {
+  const alvo = e.target.closest("[data-editar]");
+  if (alvo) abrirModal(produtos.find((p) => p.id === alvo.dataset.editar));
+}
+$("lista-produtos").addEventListener("click", editarDaLinha);
+$("lista-produtos").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.matches("tr")) editarDaLinha(e);
 });
 
 // ===== MODAL =====

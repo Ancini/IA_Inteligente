@@ -53,25 +53,53 @@
       </div>
     </header>
 
-    <main>
-      <div class="barra">
-        <input type="search" id="busca" placeholder="Buscar produto...">
-        <button id="btn-importar" class="btn">Importar CSV</button>
-        <button id="btn-novo" class="btn primario">+ Novo produto</button>
-        <input type="file" id="arquivo-csv" accept=".csv,text/csv" hidden>
+    <main class="produtos">
+      <div class="cabeca-produtos">
+        <div>
+          <h2>Produtos</h2>
+          <p class="sub">O que estiver aqui é o que o atendente do WhatsApp usa para responder.</p>
+        </div>
+        <div class="cabeca-acoes">
+          <button id="btn-importar" class="btn">Importar planilha</button>
+          <button id="btn-novo" class="btn primario">Novo produto</button>
+          <input type="file" id="arquivo-csv" accept=".csv,text/csv" hidden>
+        </div>
+      </div>
+
+      <div class="resumo" id="resumo" role="group" aria-label="Filtrar produtos">
+        <button class="resumo-item ativo" data-filtro="todos" aria-pressed="true">
+          <span class="resumo-num" id="r-todos">0</span><span class="resumo-rotulo">Todos os produtos</span>
+        </button>
+        <button class="resumo-item" data-filtro="venda" aria-pressed="false">
+          <span class="resumo-num" id="r-venda">0</span><span class="resumo-rotulo">À venda no robô</span>
+        </button>
+        <button class="resumo-item resumo-baixo" data-filtro="baixo" aria-pressed="false">
+          <span class="resumo-num" id="r-baixo">0</span><span class="resumo-rotulo">Estoque baixo (até 5)</span>
+        </button>
+        <button class="resumo-item resumo-falta" data-filtro="falta" aria-pressed="false">
+          <span class="resumo-num" id="r-falta">0</span><span class="resumo-rotulo">Em falta</span>
+        </button>
+        <button class="resumo-item" data-filtro="fora" aria-pressed="false">
+          <span class="resumo-num" id="r-fora">0</span><span class="resumo-rotulo">Fora do robô</span>
+        </button>
+      </div>
+
+      <div class="busca-caixa">
+        <input type="search" id="busca" placeholder="Buscar por nome ou descrição" aria-label="Buscar produto">
+        <span class="sub" id="contagem"></span>
       </div>
 
       <div class="card tabela">
         <table>
           <thead>
             <tr>
-              <th>Produto</th><th>Unidade</th><th class="num">Preço</th>
-              <th class="num">Estoque</th><th>Status</th><th></th>
+              <th>Produto</th><th class="num">Preço</th>
+              <th class="num">Estoque</th><th>Situação</th><th><span class="sr">Ações</span></th>
             </tr>
           </thead>
           <tbody id="lista-produtos"></tbody>
         </table>
-        <p id="vazio" class="vazio oculto">Nenhum produto encontrado.</p>
+        <div id="vazio" class="vazio oculto"></div>
       </div>
     </main>
   </section>
