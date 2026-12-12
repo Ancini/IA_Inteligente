@@ -80,10 +80,10 @@ $("form-usuario").addEventListener("submit", async (e) => {
 });
 
 // ----- Nova loja da rede -----
-$("btn-nova-loja").addEventListener("click", () => {
+function abrirNovaLoja() {
   $("form-loja").reset();
   $("modal-loja").showModal();
-});
+}
 
 $("loja-cancelar").addEventListener("click", () => $("modal-loja").close());
 

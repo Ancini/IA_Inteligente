@@ -4,14 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Painel da Loja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- LOGIN -->
   <section id="tela-login" class="tela">
     <form id="form-login" class="card login">
-      <h1>Painel da Loja</h1>
-      <p class="sub">Entre para gerenciar produtos, preços e estoque.</p>
+      <p class="marca">WhatsFlow</p>
+      <h1>Entre no painel</h1>
+      <p class="sub">Produtos, preços e estoque que o atendente do WhatsApp usa para responder.</p>
       <label>E-mail <input type="email" id="login-email" required autocomplete="username"></label>
       <label>Senha <input type="password" id="login-senha" required autocomplete="current-password"></label>
       <button type="submit" class="btn primario">Entrar</button>
@@ -19,17 +23,32 @@
     </form>
   </section>
 
+  <!-- ESCOLHA DA LOJA -->
+  <section id="tela-lojas" class="tela oculto">
+    <header class="topo topo-lojas">
+      <p class="marca">WhatsFlow</p>
+      <button id="btn-sair-lojas" class="btn">Sair</button>
+    </header>
+    <main class="lojas">
+      <h1 class="lojas-titulo">Qual loja você vai cuidar agora?</h1>
+      <p class="sub" id="lojas-resumo"></p>
+      <div id="grade-lojas" class="grade-lojas"></div>
+    </main>
+  </section>
+
   <!-- PAINEL -->
   <section id="tela-painel" class="tela oculto">
     <header class="topo">
-      <div>
-        <h1 id="nome-loja">Loja</h1>
-        <select id="seletor-loja" class="oculto" aria-label="Trocar de loja"></select>
-        <span class="sub" id="papel-usuario">Produtos e estoque</span>
+      <div class="topo-loja">
+        <span id="selo-loja" class="selo" aria-hidden="true"></span>
+        <div>
+          <h1 id="nome-loja">Loja</h1>
+          <span class="sub" id="papel-usuario">Produtos e estoque</span>
+        </div>
       </div>
       <div class="topo-acoes">
+        <button id="btn-trocar-loja" class="btn">Trocar de loja</button>
         <button id="btn-usuarios" class="btn oculto">Usuários</button>
-        <button id="btn-nova-loja" class="btn oculto">+ Nova loja</button>
         <button id="btn-sair" class="btn">Sair</button>
       </div>
     </header>

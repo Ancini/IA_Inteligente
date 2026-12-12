@@ -24,8 +24,10 @@ function toast(msg, erro = false) {
 }
 
 function mostrar(tela) {
-  $("tela-login").classList.toggle("oculto", tela !== "login");
-  $("tela-painel").classList.toggle("oculto", tela !== "painel");
+  for (const nome of ["login", "lojas", "painel"]) {
+    $("tela-" + nome).classList.toggle("oculto", tela !== nome);
+  }
+  window.scrollTo(0, 0);
 }
 
 // ===== LOGIN =====
@@ -51,6 +53,13 @@ $("btn-sair").addEventListener("click", async () => {
 let lojas = [];
 let papel = null;
 
+// Cor própria de cada loja, calculada a partir do nome (sempre a mesma)
+function corDaLoja(nome) {
+  let h = 0;
+  for (const c of String(nome)) h = (h * 31 + c.codePointAt(0)) % 360;
+  return h;
+}
+
 async function iniciar() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) return mostrar("login");
@@ -64,39 +73,84 @@ async function iniciar() {
   }
 
   lojas = data;
-  let salva = null;
-  try { salva = localStorage.getItem("painel_loja"); } catch (_) { /* navegador sem storage */ }
-  const inicial = lojas.find((l) => l.id === salva) ?? lojas[0];
-
-  mostrar("painel");
-  selecionarLoja(inicial.id);
+  mostrarLojas();
 }
+
+// ===== ESCOLHA DA LOJA =====
+async function mostrarLojas() {
+  mostrar("lojas");
+  const gerente = lojas.some((l) => l.papel === "gerente");
+  $("lojas-resumo").textContent = lojas.length === 1
+    ? "Você tem acesso a 1 loja."
+    : `Você tem acesso a ${lojas.length} lojas.`;
+
+  desenharLojas({}, gerente);
+
+  // Números de cada loja (o RLS devolve só as lojas do usuário)
+  const { data } = await db.from("produtos").select("loja_id, ativo, estoque(quantidade)");
+  const resumo = {};
+  for (const p of data ?? []) {
+    const r = (resumo[p.loja_id] ??= { ativos: 0, emFalta: 0 });
+    if (!p.ativo) continue;
+    r.ativos++;
+    const est = Array.isArray(p.estoque) ? p.estoque[0] : p.estoque;
+    if (Number(est?.quantidade ?? 0) === 0) r.emFalta++;
+  }
+  desenharLojas(resumo, gerente);
+}
+
+function desenharLojas(resumo, gerente) {
+  const carregando = Object.keys(resumo).length === 0;
+  const cartoes = lojas.map((l) => {
+    const r = resumo[l.id] ?? { ativos: 0, emFalta: 0 };
+    const numeros = carregando
+      ? '<span class="loja-num">Carregando…</span>'
+      : `<span class="loja-num"><strong>${r.ativos}</strong> ${r.ativos === 1 ? "produto à venda" : "produtos à venda"}</span>
+         <span class="loja-num ${r.emFalta ? "alerta" : ""}"><strong>${r.emFalta}</strong> em falta</span>`;
+    return `
+      <button class="loja" style="--h:${corDaLoja(l.nome)}" data-loja="${esc(l.id)}">
+        <span class="loja-letra" aria-hidden="true">${esc(l.nome.trim().charAt(0).toUpperCase())}</span>
+        <span class="loja-nome">${esc(l.nome)}</span>
+        <span class="loja-papel">${l.papel === "gerente" ? "Você é gerente" : "Você é atendente"}</span>
+        <span class="loja-numeros">${numeros}</span>
+      </button>`;
+  });
+  if (gerente) {
+    cartoes.push(`
+      <button class="loja loja-nova" id="btn-nova-loja">
+        <span class="loja-mais" aria-hidden="true">+</span>
+        <span class="loja-nome">Cadastrar nova loja</span>
+        <span class="loja-papel">Outra unidade da rede, com produtos e equipe próprios</span>
+      </button>`);
+  }
+  $("grade-lojas").innerHTML = cartoes.join("");
+}
+
+$("grade-lojas").addEventListener("click", (e) => {
+  const cartao = e.target.closest("button");
+  if (!cartao) return;
+  if (cartao.id === "btn-nova-loja") return abrirNovaLoja();
+  selecionarLoja(cartao.dataset.loja);
+});
 
 function selecionarLoja(id) {
   const loja = lojas.find((l) => l.id === id) ?? lojas[0];
   lojaId = loja.id;
   papel = loja.papel;
-  try { localStorage.setItem("painel_loja", lojaId); } catch (_) { /* ignora */ }
 
   $("nome-loja").textContent = loja.nome;
-  $("papel-usuario").textContent = papel === "gerente" ? "Gerente · produtos e estoque" : "Atendente · produtos e estoque";
-
-  const seletor = $("seletor-loja");
-  seletor.innerHTML = lojas.map((l) => `<option value="${esc(l.id)}">${esc(l.nome)}</option>`).join("");
-  seletor.value = lojaId;
-  seletor.classList.toggle("oculto", lojas.length < 2);
-  $("nome-loja").classList.toggle("oculto", lojas.length >= 2);
-
-  const ehGerenteAqui = papel === "gerente";
-  const ehGerenteEmAlguma = lojas.some((l) => l.papel === "gerente");
-  $("btn-usuarios").classList.toggle("oculto", !ehGerenteAqui);
-  $("btn-nova-loja").classList.toggle("oculto", !ehGerenteEmAlguma);
+  $("selo-loja").textContent = loja.nome.trim().charAt(0).toUpperCase();
+  $("selo-loja").style.setProperty("--h", corDaLoja(loja.nome));
+  $("papel-usuario").textContent = papel === "gerente" ? "Gerente da loja" : "Atendente da loja";
+  $("btn-usuarios").classList.toggle("oculto", papel !== "gerente");
 
   $("busca").value = "";
+  mostrar("painel");
   carregarProdutos();
 }
 
-$("seletor-loja").addEventListener("change", (e) => selecionarLoja(e.target.value));
+$("btn-trocar-loja").addEventListener("click", mostrarLojas);
+$("btn-sair-lojas").addEventListener("click", () => $("btn-sair").click());
 
 // ===== PRODUTOS =====
 async function carregarProdutos() {
