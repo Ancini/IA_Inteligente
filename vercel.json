@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "painel.whatsautomation.com.br" }],
+      "destination": "/painel/",
+      "permanent": false
+    }
+  ]
+}
