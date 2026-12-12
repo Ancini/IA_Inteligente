@@ -24,9 +24,14 @@
     <header class="topo">
       <div>
         <h1 id="nome-loja">Loja</h1>
-        <span class="sub">Produtos e estoque</span>
+        <select id="seletor-loja" class="oculto" aria-label="Trocar de loja"></select>
+        <span class="sub" id="papel-usuario">Produtos e estoque</span>
       </div>
-      <button id="btn-sair" class="btn">Sair</button>
+      <div class="topo-acoes">
+        <button id="btn-usuarios" class="btn oculto">Usuários</button>
+        <button id="btn-nova-loja" class="btn oculto">+ Nova loja</button>
+        <button id="btn-sair" class="btn">Sair</button>
+      </div>
     </header>
 
     <main>
@@ -118,11 +123,62 @@
     </div>
   </dialog>
 
+  <!-- MODAL DE USUÁRIOS -->
+  <dialog id="modal-usuarios">
+    <div class="modal-corpo">
+      <h2>Usuários da loja <span id="usu-loja"></span></h2>
+      <div class="imp-tabela">
+        <table>
+          <thead><tr><th>E-mail</th><th>Papel</th><th></th></tr></thead>
+          <tbody id="usu-lista"></tbody>
+        </table>
+      </div>
+
+      <form id="form-usuario" class="form-usuario">
+        <h3>Cadastrar usuário</h3>
+        <label>E-mail <input type="email" id="usu-email" required autocomplete="off"></label>
+        <div class="linha">
+          <label>Senha temporária
+            <input type="text" id="usu-senha" minlength="8" autocomplete="off" placeholder="mín. 8 caracteres">
+          </label>
+          <label>Papel
+            <select id="usu-papel">
+              <option value="atendente">Atendente</option>
+              <option value="gerente">Gerente</option>
+            </select>
+          </label>
+        </div>
+        <p class="dica">Atendente: mexe em produtos, preços e estoque. Gerente: também cadastra usuários e lojas.
+          Se o e-mail já tiver conta, a senha é ignorada e a pessoa só ganha acesso a esta loja.
+          Passe a senha temporária pessoalmente ou por um canal seguro.</p>
+        <div class="acoes">
+          <button type="button" id="usu-fechar" class="btn">Fechar</button>
+          <button type="submit" id="usu-salvar" class="btn primario">Cadastrar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL DE NOVA LOJA -->
+  <dialog id="modal-loja">
+    <form id="form-loja" class="modal-corpo">
+      <h2>Cadastrar nova loja da rede</h2>
+      <label>Nome da loja <input id="loja-nome" required minlength="2" maxlength="80" placeholder="Ex.: Loja Essenza — Centro"></label>
+      <p class="dica">Você entra como gerente da nova loja. Os produtos e usuários de cada loja ficam separados.
+        Para o robô atender a nova loja no WhatsApp, ela precisa de um número próprio configurado pela equipe técnica.</p>
+      <div class="acoes">
+        <button type="button" id="loja-cancelar" class="btn">Cancelar</button>
+        <button type="submit" class="btn primario">Criar loja</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast oculto"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script src="importar.js"></script>
+  <script src="gestao.js"></script>
 </body>
 </html>

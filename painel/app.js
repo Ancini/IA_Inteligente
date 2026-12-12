@@ -48,23 +48,55 @@ $("btn-sair").addEventListener("click", async () => {
   mostrar("login");
 });
 
+let lojas = [];
+let papel = null;
+
 async function iniciar() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) return mostrar("login");
 
-  // O RLS só devolve a(s) loja(s) vinculada(s) ao usuário logado
-  const { data: lojas, error } = await db.from("lojas").select("id, nome").limit(1);
-  if (error || !lojas?.length) {
+  // Só as lojas vinculadas ao usuário logado, com o papel dele em cada uma
+  const { data, error } = await db.rpc("minhas_lojas_detalhes");
+  if (error || !data?.length) {
     toast("Seu usuário não está vinculado a nenhuma loja.", true);
     await db.auth.signOut();
     return mostrar("login");
   }
 
-  lojaId = lojas[0].id;
-  $("nome-loja").textContent = lojas[0].nome;
+  lojas = data;
+  let salva = null;
+  try { salva = localStorage.getItem("painel_loja"); } catch (_) { /* navegador sem storage */ }
+  const inicial = lojas.find((l) => l.id === salva) ?? lojas[0];
+
   mostrar("painel");
+  selecionarLoja(inicial.id);
+}
+
+function selecionarLoja(id) {
+  const loja = lojas.find((l) => l.id === id) ?? lojas[0];
+  lojaId = loja.id;
+  papel = loja.papel;
+  try { localStorage.setItem("painel_loja", lojaId); } catch (_) { /* ignora */ }
+
+  $("nome-loja").textContent = loja.nome;
+  $("papel-usuario").textContent = papel === "gerente" ? "Gerente · produtos e estoque" : "Atendente · produtos e estoque";
+
+  const seletor = $("seletor-loja");
+  seletor.innerHTML = lojas.map((l) => `<option value="${esc(l.id)}">${esc(l.nome)}</option>`).join("");
+  seletor.value = lojaId;
+  seletor.classList.toggle("oculto", lojas.length < 2);
+  $("nome-loja").classList.toggle("oculto", lojas.length >= 2);
+
+  const ehGerenteAqui = papel === "gerente";
+  const ehGerenteEmAlguma = lojas.some((l) => l.papel === "gerente");
+  $("btn-usuarios").classList.toggle("oculto", !ehGerenteAqui);
+  $("btn-nova-loja").classList.toggle("oculto", !ehGerenteEmAlguma);
+
+  $("busca").value = "";
   carregarProdutos();
 }
+
+$("seletor-loja").addEventListener("change", (e) => selecionarLoja(e.target.value));
 
 // ===== PRODUTOS =====
 async function carregarProdutos() {

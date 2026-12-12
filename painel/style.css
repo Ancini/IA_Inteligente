@@ -101,6 +101,17 @@ tr.imp-erro td { background: #fef2f2; }
 .dica { font-size: 0.85rem; color: #6b7280; }
 .espaco { flex: 1; }
 
+/* Gestão: lojas e usuários */
+.topo-acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+#seletor-loja { margin: 4px 0; font-weight: 600; max-width: 320px; }
+#modal-usuarios { width: min(720px, 96vw); }
+#modal-loja { width: min(480px, 92vw); }
+.modal-corpo { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.form-usuario { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #f0f0f0; padding-top: 14px; }
+.form-usuario .linha { grid-template-columns: 1fr 1fr; }
+.tag.gerente { background: #dbeafe; color: #1e40af; }
+.tag.atendente { background: #f3f4f6; color: #374151; }
+
 @media (max-width: 600px) {
   .linha { grid-template-columns: 1fr; }
   .barra { flex-direction: column; }
