@@ -90,12 +90,31 @@ $("loja-cancelar").addEventListener("click", () => $("modal-loja").close());
 $("form-loja").addEventListener("submit", async (e) => {
   e.preventDefault();
   const nome = $("loja-nome").value.trim();
+  const emailGerente = $("loja-gerente-email").value.trim();
+  const senhaGerente = $("loja-gerente-senha").value;
   const { data: novaId, error } = await db.rpc("criar_loja", { p_nome: nome });
   if (error) return toast(await mensagemDeErro(error, "Erro ao criar a loja."), true);
+
+  // Gerente da loja (opcional): conta nova ou acesso para quem já tem conta
+  let aviso = `Loja "${nome}" criada. Você já está nela.`;
+  if (emailGerente) {
+    const { data, error: erroGerente } = await db.functions.invoke("cadastrar-usuario", {
+      body: { loja_id: novaId, email: emailGerente, senha: senhaGerente, papel: "gerente" },
+    });
+    if (erroGerente || data?.erro) {
+      aviso = `Loja "${nome}" criada, mas o gerente não foi cadastrado: ` +
+        (data?.erro ?? await mensagemDeErro(erroGerente, "erro ao cadastrar.")) +
+        " Cadastre pela tela de Usuários da loja.";
+    } else {
+      aviso = data.criado
+        ? `Loja "${nome}" criada e ${emailGerente} cadastrado como gerente. Passe a senha temporária para ele.`
+        : `Loja "${nome}" criada e ${emailGerente} (que já tinha conta) virou gerente dela.`;
+    }
+  }
 
   const { data: lista } = await db.rpc("minhas_lojas_detalhes");
   if (lista?.length) lojas = lista;
   $("modal-loja").close();
-  toast(`Loja "${nome}" criada. Você já está nela.`);
+  toast(aviso, aviso.includes("não foi cadastrado"));
   selecionarLoja(novaId);
 });

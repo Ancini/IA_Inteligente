@@ -195,7 +195,7 @@
             </select>
           </label>
         </div>
-        <p class="dica">Atendente: mexe em produtos, preços e estoque. Gerente: também cadastra usuários e lojas.
+        <p class="dica">Atendente: mexe em produtos, preços e estoque. Gerente: também cadastra usuários desta loja.
           Se o e-mail já tiver conta, a senha é ignorada e a pessoa só ganha acesso a esta loja.
           Passe a senha temporária pessoalmente ou por um canal seguro.</p>
         <div class="acoes">
@@ -211,8 +211,15 @@
     <form id="form-loja" class="modal-corpo">
       <h2>Cadastrar nova loja da rede</h2>
       <label>Nome da loja <input id="loja-nome" required minlength="2" maxlength="80" placeholder="Ex.: Loja Essenza — Centro"></label>
-      <p class="dica">Você entra como gerente da nova loja. Os produtos e usuários de cada loja ficam separados.
-        Para o robô atender a nova loja no WhatsApp, ela precisa de um número próprio configurado pela equipe técnica.</p>
+      <h3>Gerente da loja (opcional)</h3>
+      <label>E-mail do gerente <input type="email" id="loja-gerente-email" autocomplete="off" placeholder="cliente@empresa.com.br"></label>
+      <label>Senha temporária
+        <input type="text" id="loja-gerente-senha" minlength="8" autocomplete="off" placeholder="mín. 8 caracteres, só para conta nova">
+      </label>
+      <p class="dica">Os administradores da rede entram como gerentes de toda loja nova. Se informar um e-mail,
+        essa pessoa também vira gerente desta loja: se ela já tiver conta, só ganha o acesso e a senha é ignorada.
+        Os produtos e usuários de cada loja ficam separados. Para o robô atender a nova loja no WhatsApp,
+        ela precisa de um número próprio configurado pela equipe técnica.</p>
       <div class="acoes">
         <button type="button" id="loja-cancelar" class="btn">Cancelar</button>
         <button type="submit" class="btn primario">Criar loja</button>
