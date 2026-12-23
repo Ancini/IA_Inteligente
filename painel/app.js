@@ -79,12 +79,14 @@ async function iniciar() {
 // ===== ESCOLHA DA LOJA =====
 async function mostrarLojas() {
   mostrar("lojas");
-  const gerente = lojas.some((l) => l.papel === "gerente");
+  // Só os administradores da rede (conferido no banco) podem cadastrar lojas novas
+  const { data: admin } = await db.rpc("sou_admin_rede");
+  const podeCriarLoja = admin === true;
   $("lojas-resumo").textContent = lojas.length === 1
     ? "Você tem acesso a 1 loja."
     : `Você tem acesso a ${lojas.length} lojas.`;
 
-  desenharLojas({}, gerente);
+  desenharLojas({}, podeCriarLoja);
 
   // Números de cada loja (o RLS devolve só as lojas do usuário)
   const { data } = await db.from("produtos").select("loja_id, ativo, estoque(quantidade)");
@@ -96,10 +98,10 @@ async function mostrarLojas() {
     const est = Array.isArray(p.estoque) ? p.estoque[0] : p.estoque;
     if (Number(est?.quantidade ?? 0) === 0) r.emFalta++;
   }
-  desenharLojas(resumo, gerente);
+  desenharLojas(resumo, podeCriarLoja);
 }
 
-function desenharLojas(resumo, gerente) {
+function desenharLojas(resumo, podeCriarLoja) {
   const carregando = Object.keys(resumo).length === 0;
   const cartoes = lojas.map((l) => {
     const r = resumo[l.id] ?? { ativos: 0, emFalta: 0 };
@@ -115,7 +117,7 @@ function desenharLojas(resumo, gerente) {
         <span class="loja-numeros">${numeros}</span>
       </button>`;
   });
-  if (gerente) {
+  if (podeCriarLoja) {
     cartoes.push(`
       <button class="loja loja-nova" id="btn-nova-loja">
         <span class="loja-mais" aria-hidden="true">+</span>
