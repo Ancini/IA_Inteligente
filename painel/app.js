@@ -45,6 +45,72 @@ $("form-login").addEventListener("submit", async (e) => {
   iniciar();
 });
 
+// ===== RECUPERAR SENHA =====
+// O link do e-mail volta para esta página com "type=recovery" no endereço
+let emRecuperacao = /type=recovery/.test(location.hash + location.search);
+
+function mostrarFormLogin(qual) {
+  for (const id of ["form-login", "form-recuperar", "form-nova-senha"]) {
+    $(id).classList.toggle("oculto", id !== qual);
+  }
+  mostrar("login");
+}
+
+$("btn-esqueci").addEventListener("click", () => {
+  $("rec-email").value = $("login-email").value.trim();
+  $("rec-msg").textContent = "";
+  mostrarFormLogin("form-recuperar");
+});
+
+$("rec-voltar").addEventListener("click", () => mostrarFormLogin("form-login"));
+
+$("form-recuperar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const botao = $("rec-enviar");
+  botao.disabled = true;
+  const { error } = await db.auth.resetPasswordForEmail($("rec-email").value.trim(), {
+    redirectTo: location.origin + location.pathname,
+  });
+  botao.disabled = false;
+  // Mesma mensagem com ou sem conta, para não revelar quais e-mails existem
+  $("rec-msg").textContent = error && /rate|limit|seconds/i.test(error.message)
+    ? "Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo."
+    : "Se esse e-mail tiver acesso ao painel, você vai receber o link em instantes. Confira também a caixa de spam.";
+});
+
+db.auth.onAuthStateChange((evento) => {
+  if (evento === "PASSWORD_RECOVERY") {
+    emRecuperacao = true;
+    mostrarFormLogin("form-nova-senha");
+  }
+});
+
+$("form-nova-senha").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("nova-erro").textContent = "";
+  const senha = $("nova-senha").value;
+  if (senha !== $("nova-senha-2").value) {
+    $("nova-erro").textContent = "As duas senhas não são iguais.";
+    return;
+  }
+  const botao = $("nova-salvar");
+  botao.disabled = true;
+  const { error } = await db.auth.updateUser({ password: senha });
+  botao.disabled = false;
+  if (error) {
+    $("nova-erro").textContent = /should be different|same/i.test(error.message)
+      ? "A senha nova precisa ser diferente da anterior."
+      : "Não foi possível salvar. Abra o link do e-mail de novo ou peça um link novo.";
+    return;
+  }
+  emRecuperacao = false;
+  history.replaceState(null, "", location.pathname);
+  $("form-nova-senha").reset();
+  toast("Senha alterada!");
+  mostrarFormLogin("form-login");
+  iniciar();
+});
+
 $("btn-sair").addEventListener("click", async () => {
   await db.auth.signOut();
   mostrar("login");
@@ -62,6 +128,7 @@ function corDaLoja(nome) {
 
 async function iniciar() {
   const { data: { session } } = await db.auth.getSession();
+  if (emRecuperacao && session) return mostrarFormLogin("form-nova-senha");
   if (!session) return mostrar("login");
 
   // Só as lojas vinculadas ao usuário logado, com o papel dele em cada uma

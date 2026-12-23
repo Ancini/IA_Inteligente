@@ -87,6 +87,13 @@ input:focus, select:focus { outline: 2px solid var(--verde); border-color: trans
 .login { width: 100%; max-width: 400px; padding: 36px 32px; display: flex; flex-direction: column; gap: 14px; }
 .login h1 { font-size: 1.9rem; font-weight: 800; }
 .login .sub { margin-bottom: 6px; }
+.link-botao {
+  align-self: center; background: none; border: 0; padding: 4px 2px;
+  color: var(--verde); font: inherit; font-weight: 600; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.link-botao:hover { color: var(--verde-escuro); }
+.link-botao:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: 4px; }
 
 /* ----- Topo ----- */
 .topo {

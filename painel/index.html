@@ -20,6 +20,29 @@
       <label>Senha <input type="password" id="login-senha" required autocomplete="current-password"></label>
       <button type="submit" class="btn primario">Entrar</button>
       <p id="login-erro" class="erro"></p>
+      <button type="button" id="btn-esqueci" class="link-botao">Esqueci minha senha</button>
+    </form>
+
+    <!-- Pedir o link de recuperação -->
+    <form id="form-recuperar" class="card login oculto">
+      <p class="marca">WhatsFlow</p>
+      <h1>Recuperar senha</h1>
+      <p class="sub">Informe o e-mail que você usa para entrar. Vamos enviar um link para criar uma senha nova.</p>
+      <label>E-mail <input type="email" id="rec-email" required autocomplete="username"></label>
+      <button type="submit" id="rec-enviar" class="btn primario">Enviar link</button>
+      <p id="rec-msg" class="sub"></p>
+      <button type="button" id="rec-voltar" class="link-botao">Voltar para o login</button>
+    </form>
+
+    <!-- Criar a senha nova (aberto pelo link do e-mail) -->
+    <form id="form-nova-senha" class="card login oculto">
+      <p class="marca">WhatsFlow</p>
+      <h1>Criar senha nova</h1>
+      <p class="sub">Escolha uma senha com pelo menos 8 caracteres.</p>
+      <label>Senha nova <input type="password" id="nova-senha" required minlength="8" autocomplete="new-password"></label>
+      <label>Repita a senha <input type="password" id="nova-senha-2" required minlength="8" autocomplete="new-password"></label>
+      <button type="submit" id="nova-salvar" class="btn primario">Salvar senha</button>
+      <p id="nova-erro" class="erro"></p>
     </form>
   </section>
 
